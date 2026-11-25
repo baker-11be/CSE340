@@ -30,7 +30,7 @@
                 <div class="organization-grid">
                     <% organizations.forEach(organization => { %>
                         <article class="organization-card">
-                            <img class="organization-logo" src="/images/<%= organization.logo_filename %>" alt="" width="60" height="60">
+                            <img class="organization-logo" src="/images/<%= organization.logo_filename %>" alt="" width="60" height="60" onerror="this.onerror=null;this.src='/images/placeholder-logo.png';">
                             <div>
                                 <p class="card-category">Community partner</p>
                                 <h3><a href="/organization/<%= organization.organization_id %>"><%= organization.name %></a></h3>

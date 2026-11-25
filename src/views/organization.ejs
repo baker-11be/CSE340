@@ -11,7 +11,7 @@
     <section class="directory-section" aria-labelledby="organization-details-title">
         <div class="content-width">
             <div class="entity-detail">
-                <img class="organization-logo" src="/images/<%= organization.logo_filename %>" alt="" width="60" height="60">
+                <img class="organization-logo" src="/images/<%= organization.logo_filename %>" alt="" width="60" height="60" onerror="this.onerror=null;this.src='/images/placeholder-logo.png';">
                 <h2 id="organization-details-title">About this organization</h2>
                 <p><%= organization.description %></p>
                 <p><a href="mailto:<%= organization.contact_email %>"><%= organization.contact_email %></a></p>

@@ -7,7 +7,7 @@ import {
 } from '../models/organizations.js';
 import { getProjectsByOrganization } from '../models/projects.js';
 
-const organizationValidation = [
+const organizationFieldsValidation = [
     body('name')
         .trim()
         .notEmpty()
@@ -27,7 +27,11 @@ const organizationValidation = [
         .isEmail()
         .withMessage('Enter a valid contact email')
         .isLength({ max: 255 })
-        .withMessage('Contact email must be 255 characters or fewer'),
+        .withMessage('Contact email must be 255 characters or fewer')
+];
+
+const organizationValidation = [
+    ...organizationFieldsValidation,
     body('logoFilename')
         .trim()
         .notEmpty()
@@ -89,8 +93,8 @@ const processNewOrganizationForm = async (req, res) => {
         return res.redirect('/new-organization');
     }
 
-    const { name, description, contactEmail, logoFilename } = req.body;
-    await createOrganization(name, description, contactEmail, logoFilename);
+    const { name, description, contactEmail } = req.body;
+    await createOrganization(name, description, contactEmail);
 
     req.flash('success', 'Organization created successfully!');
     res.redirect('/organizations');
@@ -148,6 +152,7 @@ const processEditOrganizationForm = async (req, res) => {
 export {
     showOrganizations,
     showOrganizationDetails,
+    organizationFieldsValidation,
     organizationValidation,
     showNewOrganizationForm,
     processNewOrganizationForm,

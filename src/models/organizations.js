@@ -35,13 +35,14 @@ const getOrganizationDetails = async (id) => {
 };
 
 const createOrganization = async (name, description, contactEmail, logoFilename) => {
+    const assignedLogoFilename = logoFilename || 'placeholder-logo.png';
     const query = `
         INSERT INTO public.organizations (name, description, contact_email, logo_filename)
         VALUES ($1, $2, $3, $4)
         RETURNING organization_id;
     `;
 
-    const result = await db.query(query, [name, description, contactEmail, logoFilename]);
+    const result = await db.query(query, [name, description, contactEmail, assignedLogoFilename]);
 
     if (result.rows.length === 0) {
         throw new Error('Failed to create organization');
