@@ -98,7 +98,7 @@ const getUpcomingProjects = async (numberOfProjects) => {
     return result.rows;
 };
 
-const getProjectDetails = async (id) => {
+const getProjectDetails = async (id, userId = null) => {
     const query = `
         SELECT
             project.project_id,
@@ -108,16 +108,60 @@ const getProjectDetails = async (id) => {
             TO_CHAR(project.project_date, 'YYYY-MM-DD') AS project_date_input,
             project.location,
             organization.organization_id,
-            organization.name AS organization_name
+            organization.name AS organization_name,
+            EXISTS (
+                SELECT 1
+                FROM public.project_volunteers AS project_volunteer
+                WHERE project_volunteer.project_id = project.project_id
+                    AND project_volunteer.user_id = $2
+            ) AS is_volunteer
         FROM public.service_projects AS project
         JOIN public.organizations AS organization
             ON organization.organization_id = project.organization_id
         WHERE project.project_id = $1;
     `;
 
-    const result = await db.query(query, [id]);
+    const result = await db.query(query, [id, userId]);
 
     return result.rows[0] ?? null;
+};
+
+const addVolunteer = async (userId, projectId) => {
+    const query = `
+        INSERT INTO public.project_volunteers (user_id, project_id)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
+const removeVolunteer = async (userId, projectId) => {
+    const query = `
+        DELETE FROM public.project_volunteers
+        WHERE user_id = $1 AND project_id = $2;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
+const getVolunteerProjects = async (userId) => {
+    const query = `
+        SELECT
+            project.project_id,
+            project.title,
+            TO_CHAR(project.project_date, 'FMMonth DD, YYYY') AS project_date,
+            project.location
+        FROM public.service_projects AS project
+        JOIN public.project_volunteers AS project_volunteer
+            ON project_volunteer.project_id = project.project_id
+        WHERE project_volunteer.user_id = $1
+        ORDER BY project.project_date ASC, project.title ASC;
+    `;
+
+    const result = await db.query(query, [userId]);
+
+    return result.rows;
 };
 
 const createProject = async (title, description, location, date, organizationId) => {
@@ -205,6 +249,9 @@ export {
     getUpcomingProjects,
     getProjectDetails,
     getProjectsByOrganization,
+    addVolunteer,
+    removeVolunteer,
+    getVolunteerProjects,
     createProject,
     updateProject
 };

@@ -7,12 +7,40 @@
 -- 0. DROP (children first, parents last)
 -- ------------------------------------------------------------
 DROP TABLE IF EXISTS project_categories;
+DROP TABLE IF EXISTS project_volunteers;
 DROP TABLE IF EXISTS service_projects;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS organizations;
 
 -- ------------------------------------------------------------
--- 1. CREATE parents (no foreign keys)
+-- 1. CREATE authentication tables
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS roles (
+    role_id   SERIAL PRIMARY KEY,
+    role_name VARCHAR(30) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id       SERIAL PRIMARY KEY,
+    name          VARCHAR(150) NOT NULL,
+    email         VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id       INT NOT NULL REFERENCES roles(role_id)
+);
+
+INSERT INTO roles (role_name) VALUES ('user'), ('admin')
+ON CONFLICT (role_name) DO NOTHING;
+
+INSERT INTO users (name, email, password_hash, role_id)
+SELECT 'Site Administrator', 'admin@example.com',
+       '$2b$12$r59qAYbxiTLFaTGIXLBxfufFFMD3rrkfIqEKj1R9NmUfEQFH9go9a',
+       role_id
+FROM roles
+WHERE role_name = 'admin'
+ON CONFLICT (email) DO NOTHING;
+
+-- ------------------------------------------------------------
+-- 2. CREATE parents (no foreign keys)
 -- ------------------------------------------------------------
 CREATE TABLE organizations (
     organization_id SERIAL PRIMARY KEY,
@@ -28,7 +56,7 @@ CREATE TABLE categories (
 );
 
 -- ------------------------------------------------------------
--- 2. CREATE children (reference parents)
+-- 3. CREATE children (reference parents)
 -- ------------------------------------------------------------
 CREATE TABLE service_projects (
     project_id      SERIAL PRIMARY KEY,
@@ -51,8 +79,16 @@ CREATE TABLE project_categories (
     FOREIGN KEY (category_id) REFERENCES categories(category_id)      ON DELETE CASCADE
 );
 
+CREATE TABLE project_volunteers (
+    user_id    INT NOT NULL,
+    project_id INT NOT NULL,
+    PRIMARY KEY (user_id, project_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (project_id) REFERENCES service_projects(project_id) ON DELETE CASCADE
+);
+
 -- ------------------------------------------------------------
--- 3. INSERT organizations (parent of service_projects)
+-- 4. INSERT organizations (parent of service_projects)
 -- ------------------------------------------------------------
 INSERT INTO organizations (name, description, contact_email, logo_filename) VALUES
 ('BrightFuture Builders',
@@ -67,7 +103,7 @@ INSERT INTO organizations (name, description, contact_email, logo_filename) VALU
 ON CONFLICT (name) DO NOTHING;
 
 -- ------------------------------------------------------------
--- 4. INSERT categories (parent of project_categories)
+-- 5. INSERT categories (parent of project_categories)
 -- ------------------------------------------------------------
 INSERT INTO categories (name) VALUES
 ('Community Service'),
@@ -78,7 +114,7 @@ INSERT INTO categories (name) VALUES
 ON CONFLICT (name) DO NOTHING;
 
 -- ------------------------------------------------------------
--- 5. INSERT service_projects (needs organizations above)
+-- 6. INSERT service_projects (needs organizations above)
 --    Insert order defines project_id 1..15
 -- ------------------------------------------------------------
 INSERT INTO service_projects (organization_id, title, description, location, project_date) VALUES
@@ -132,7 +168,7 @@ INSERT INTO service_projects (organization_id, title, description, location, pro
     'Riverside Library', '2027-03-27');                                     -- project_id 15
 
 -- ------------------------------------------------------------
--- 6. INSERT project_categories LAST (both parents now exist)
+-- 7. INSERT project_categories LAST (both parents now exist)
 --    Mappings chosen to be semantically sensible.
 -- ------------------------------------------------------------
 INSERT INTO project_categories (project_id, category_id) VALUES
@@ -153,7 +189,7 @@ INSERT INTO project_categories (project_id, category_id) VALUES
 (15, 2);  -- After-School Tutoring Circle      -> Education
 
 -- ------------------------------------------------------------
--- 7. VERIFICATION (optional; inspect the output)
+-- 8. VERIFICATION (optional; inspect the output)
 -- ------------------------------------------------------------
 SELECT 'organizations'      AS table_name, COUNT(*) FROM organizations
 UNION ALL
@@ -162,5 +198,6 @@ UNION ALL
 SELECT 'service_projects',                   COUNT(*) FROM service_projects
 UNION ALL
 SELECT 'project_categories',                 COUNT(*) FROM project_categories;
+SELECT 'project_volunteers',                  COUNT(*) FROM project_volunteers;
 
 SELECT * FROM project_categories;

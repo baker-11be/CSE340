@@ -14,6 +14,27 @@
                         <a class="button button-primary" href="/users">View All Registered Users</a>
                     </section>
                 <% } %>
+
+                <section class="volunteer-projects" aria-labelledby="volunteer-projects-title">
+                    <h2 id="volunteer-projects-title">My Volunteered Projects</h2>
+                    <% if (volunteerProjects.length > 0) { %>
+                        <ul class="volunteer-list">
+                            <% volunteerProjects.forEach(project => { %>
+                                <li class="volunteer-list-item">
+                                    <div>
+                                        <a href="/project/<%= project.project_id %>"><strong><%= project.title %></strong></a>
+                                        <p><%= project.project_date %> · <%= project.location %></p>
+                                    </div>
+                                    <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+                                        <button class="button button-outline" type="submit">Remove</button>
+                                    </form>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <p>You have not signed up for any projects yet.</p>
+                    <% } %>
+                </section>
             </div>
         </div>
     </section>

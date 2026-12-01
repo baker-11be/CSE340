@@ -897,6 +897,55 @@ a:focus-visible {
   margin: 0 0 18px;
 }
 
+.volunteer-projects {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+
+.volunteer-projects h2 {
+  color: #092f3c;
+  margin: 0 0 18px;
+}
+
+.volunteer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.volunteer-list-item {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.volunteer-list-item p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.volunteer-list-item form,
+.volunteer-actions form {
+  margin: 0;
+}
+
+.volunteer-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.volunteer-actions p {
+  margin: 0;
+}
+
 .data-form {
   display: grid;
   gap: 20px;

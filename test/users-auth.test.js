@@ -62,6 +62,7 @@ test('dashboard exposes the users link only to admins', async () => {
     const renderFor = async (role_name) => ejs.renderFile('src/views/dashboard.ejs', {
         title: 'Dashboard',
         user: { name: 'Test User', email: 'test@example.com', role_name },
+        volunteerProjects: [],
         flash
     });
 
@@ -82,6 +83,7 @@ test('navigation displays login or logout actions for the current auth state', a
     const dashboard = await ejs.renderFile('src/views/dashboard.ejs', {
         title: 'Dashboard',
         user: { name: 'Test User', email: 'test@example.com', role_name: 'user' },
+        volunteerProjects: [],
         flash
     });
 

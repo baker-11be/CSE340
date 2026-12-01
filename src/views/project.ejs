@@ -36,6 +36,20 @@
                 <% } else { %>
                     <p>No categories are assigned to this project yet.</p>
                 <% } %>
+                <% if (isLoggedIn) { %>
+                    <div class="volunteer-actions">
+                        <% if (project.is_volunteer) { %>
+                            <p><strong>You are volunteering for this project.</strong></p>
+                            <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+                                <button class="button button-outline" type="submit">Remove me as a volunteer</button>
+                            </form>
+                        <% } else { %>
+                            <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                                <button class="button button-primary" type="submit">Volunteer for this project</button>
+                            </form>
+                        <% } %>
+                    </div>
+                <% } %>
                 <% if (user && user.role_name === 'admin') { %>
                     <div class="entity-actions">
                         <a class="button button-outline" href="/edit-project/<%= project.project_id %>">Edit project</a>

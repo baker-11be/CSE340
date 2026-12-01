@@ -41,6 +41,7 @@ app.use(session({
 app.use(flash());
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
+    res.locals.isLoggedIn = Boolean(req.session.user);
     res.locals.flash = {
         error: req.flash('error'),
         success: req.flash('success')

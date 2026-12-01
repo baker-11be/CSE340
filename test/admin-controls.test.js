@@ -28,6 +28,11 @@ const protectedPaths = [
     ['GET', '/users']
 ];
 
+const volunteerPaths = [
+    '/project/1/volunteer',
+    '/project/1/unvolunteer'
+];
+
 test('all administrative routes block anonymous and regular users', async () => {
     const app = express();
     app.use(express.urlencoded({ extended: false }));
@@ -69,6 +74,15 @@ test('all administrative routes block anonymous and regular users', async () => 
             });
             assert.equal(userResponse.status, 302, `${method} ${path} should require admin role`);
             assert.equal(userResponse.headers.get('location'), '/dashboard');
+        }
+
+        for (const path of volunteerPaths) {
+            const response = await fetch(`${baseUrl}${path}`, {
+                method: 'POST',
+                redirect: 'manual'
+            });
+            assert.equal(response.status, 302, `POST ${path} should require login`);
+            assert.equal(response.headers.get('location'), '/login');
         }
     } finally {
         server.close();
@@ -138,7 +152,8 @@ test('organization, project, and category controls render only for admins', asyn
         const render = (role_name) => ejs.renderFile(`src/views/${file}`, {
             ...shared,
             ...data,
-            user: { role_name }
+            user: { role_name },
+            isLoggedIn: role_name !== null
         });
         const adminPage = await render('admin');
         const userPage = await render('user');
@@ -149,4 +164,56 @@ test('organization, project, and category controls render only for admins', asyn
             assert.ok(!userPage.includes(href), `${file} should hide ${link} from regular users`);
         }
     }
+});
+
+test('project volunteer controls match the signed-in user status', async () => {
+    const shared = {
+        title: 'Example Project',
+        project: {
+            project_id: 1,
+            title: 'Example Project',
+            description: 'Community work.',
+            date: 'December 01, 2026',
+            location: 'Local',
+            organization_id: 1,
+            organization_name: 'Example Organization'
+        },
+        categories: [],
+        flash: { error: [], success: [] }
+    };
+    const renderProject = (isLoggedIn, is_volunteer) => ejs.renderFile('src/views/project.ejs', {
+        ...shared,
+        user: isLoggedIn ? { role_name: 'user' } : null,
+        isLoggedIn,
+        project: { ...shared.project, is_volunteer }
+    });
+
+    const guestPage = await renderProject(false, false);
+    const signupPage = await renderProject(true, false);
+    const volunteerPage = await renderProject(true, true);
+
+    assert.doesNotMatch(guestPage, /\/volunteer|\/unvolunteer/);
+    assert.match(signupPage, /action="\/project\/1\/volunteer"/);
+    assert.doesNotMatch(signupPage, /\/unvolunteer/);
+    assert.match(volunteerPage, /You are volunteering for this project/);
+    assert.match(volunteerPage, /action="\/project\/1\/unvolunteer"/);
+    assert.doesNotMatch(volunteerPage, /action="\/project\/1\/volunteer"/);
+});
+
+test('dashboard lists volunteered projects with a remove action', async () => {
+    const dashboard = await ejs.renderFile('src/views/dashboard.ejs', {
+        title: 'Dashboard',
+        user: { name: 'Test User', email: 'test@example.com', role_name: 'user' },
+        volunteerProjects: [{
+            project_id: 2,
+            title: 'Park Cleanup',
+            project_date: 'February 13, 2027',
+            location: 'Maple Park'
+        }],
+        flash: { error: [], success: [] }
+    });
+
+    assert.match(dashboard, /Park Cleanup/);
+    assert.match(dashboard, /February 13, 2027/);
+    assert.match(dashboard, /action="\/project\/2\/unvolunteer"/);
 });

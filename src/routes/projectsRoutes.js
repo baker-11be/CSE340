@@ -6,7 +6,9 @@ import {
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processVolunteerRemoval
 } from '../controllers/projectsController.js';
 import { requireLogin, requireRole } from '../controllers/users.js';
 
@@ -19,5 +21,7 @@ router.post('/new-project', ...adminOnly, projectValidation, processNewProjectFo
 router.get('/edit-project/:id', ...adminOnly, showEditProjectForm);
 router.post('/edit-project/:id', ...adminOnly, projectValidation, processEditProjectForm);
 router.get('/project/:id', showProjectDetails);
+router.post('/project/:id/volunteer', requireLogin, processVolunteerSignup);
+router.post('/project/:id/unvolunteer', requireLogin, processVolunteerRemoval);
 
 export default router;
