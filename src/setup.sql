@@ -1,6 +1,6 @@
 -- ============================================================
 -- src/setup.sql
--- Safe to run repeatedly. Run top to bottom as one script.
+-- Recreates project tables and sample data; use only on a fresh database.
 -- ============================================================
 
 -- ------------------------------------------------------------

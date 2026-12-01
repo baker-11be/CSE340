@@ -9,6 +9,7 @@ import organizationsRoutes from './src/routes/organizationsRoutes.js';
 import projectsRoutes from './src/routes/projectsRoutes.js';
 import categoriesRoutes from './src/routes/categoriesRoutes.js';
 import pagesRoutes from './src/routes/pagesRoutes.js';
+import usersRoutes from './src/routes/usersRoutes.js';
 import { showNotFound, showServerError } from './src/controllers/errorsController.js';
 
 const nodeEnv = process.env.NODE_ENV?.toLowerCase() || 'production';
@@ -39,6 +40,7 @@ app.use(session({
 }));
 app.use(flash());
 app.use((req, res, next) => {
+    res.locals.user = req.session.user || null;
     res.locals.flash = {
         error: req.flash('error'),
         success: req.flash('success')
@@ -53,6 +55,7 @@ app.use(pagesRoutes);
 app.use(organizationsRoutes);
 app.use(projectsRoutes);
 app.use(categoriesRoutes);
+app.use(usersRoutes);
 
 app.use(showNotFound);
 app.use(showServerError);

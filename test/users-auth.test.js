@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import bcrypt from 'bcrypt';
+import ejs from 'ejs';
+import { requireLogin, requireRole } from '../src/controllers/users.js';
+
+const createResponse = () => ({
+    destination: null,
+    redirect(destination) {
+        this.destination = destination;
+        return this;
+    }
+});
+
+test('requireRole allows admins through and redirects other roles to the dashboard', () => {
+    let nextCalled = false;
+    const adminResponse = createResponse();
+    requireRole('admin')(
+        { session: { user: { role_name: 'admin' } } },
+        adminResponse,
+        () => {
+            nextCalled = true;
+        }
+    );
+    assert.equal(nextCalled, true);
+    assert.equal(adminResponse.destination, null);
+
+    const messages = [];
+    const userResponse = createResponse();
+    requireRole('admin')(
+        {
+            session: { user: { role_name: 'user' } },
+            flash: (type, message) => messages.push({ type, message })
+        },
+        userResponse,
+        () => assert.fail('Non-admin users must not proceed')
+    );
+    assert.equal(userResponse.destination, '/dashboard');
+    assert.equal(messages[0].type, 'error');
+});
+
+test('requireLogin redirects unauthenticated visitors to the login form', () => {
+    const messages = [];
+    const response = createResponse();
+    requireLogin(
+        { session: {}, flash: (type, message) => messages.push({ type, message }) },
+        response,
+        () => assert.fail('Unauthenticated visitors must not proceed')
+    );
+
+    assert.equal(response.destination, '/login');
+    assert.equal(messages[0].type, 'error');
+});
+
+test('admin test account hash matches the documented password', async () => {
+    const hash = '$2b$12$r59qAYbxiTLFaTGIXLBxfufFFMD3rrkfIqEKj1R9NmUfEQFH9go9a';
+    assert.equal(await bcrypt.compare('cse340!', hash), true);
+});
+
+test('dashboard exposes the users link only to admins', async () => {
+    const flash = { error: [], success: [] };
+    const renderFor = async (role_name) => ejs.renderFile('src/views/dashboard.ejs', {
+        title: 'Dashboard',
+        user: { name: 'Test User', email: 'test@example.com', role_name },
+        flash
+    });
+
+    const adminDashboard = await renderFor('admin');
+    const userDashboard = await renderFor('user');
+
+    assert.match(adminDashboard, /href="\/users"/);
+    assert.doesNotMatch(userDashboard, /href="\/users"/);
+});
+
+test('navigation displays login or logout actions for the current auth state', async () => {
+    const flash = { error: [], success: [] };
+    const loginPage = await ejs.renderFile('src/views/login.ejs', {
+        title: 'Sign In',
+        user: null,
+        flash
+    });
+    const dashboard = await ejs.renderFile('src/views/dashboard.ejs', {
+        title: 'Dashboard',
+        user: { name: 'Test User', email: 'test@example.com', role_name: 'user' },
+        flash
+    });
+
+    assert.match(loginPage, /href="\/register">Register/);
+    assert.match(dashboard, /action="\/logout"/);
+    assert.doesNotMatch(dashboard, /href="\/login"/);
+});
+
+test('users page renders each account name, email, and role', async () => {
+    const page = await ejs.renderFile('src/views/users.ejs', {
+        title: 'Registered Users',
+        users: [{ name: 'Jamie Volunteer', email: 'jamie@example.com', role_name: 'user' }],
+        user: { role_name: 'admin' },
+        flash: { error: [], success: [] }
+    });
+
+    assert.match(page, /Jamie Volunteer/);
+    assert.match(page, /jamie@example\.com/);
+    assert.match(page, />user</);
+});

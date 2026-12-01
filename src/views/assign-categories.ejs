@@ -23,7 +23,12 @@
                                 </div>
                             <% }); %>
                         <% } else { %>
-                            <p>No categories are available. <a href="/new-category">Create a category</a> first.</p>
+                            <p>No categories are available.
+                                <% if (user && user.role_name === 'admin') { %>
+                                    <a href="/new-category">Create a category</a>
+                                <% } %>
+                                first.
+                            </p>
                         <% } %>
                     </fieldset>
                     <div class="form-actions">

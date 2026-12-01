@@ -144,6 +144,23 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+.logout-form {
+  margin: 0;
+}
+
+.logout-button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+
+.logout-button:focus-visible {
+  outline: 3px solid #f3a344;
+  outline-offset: 3px;
+}
+
 .language-label {
   align-items: center;
   color: var(--orange);
@@ -867,6 +884,16 @@ a:focus-visible {
 
 .form-panel h2 {
   color: #092f3c;
+  margin: 0 0 18px;
+}
+
+.admin-controls {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 24px;
+}
+
+.admin-controls p {
   margin: 0 0 18px;
 }
 

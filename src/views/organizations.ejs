@@ -22,7 +22,9 @@
                 </div>
                 <div class="results-actions">
                     <p class="results-note"><%= organizations.length %> organizations</p>
-                    <a class="button button-primary" href="/new-organization">Add an organization</a>
+                    <% if (user && user.role_name === 'admin') { %>
+                        <a class="button button-primary" href="/new-organization">Add an organization</a>
+                    <% } %>
                 </div>
             </div>
 

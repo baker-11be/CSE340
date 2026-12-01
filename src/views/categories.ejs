@@ -22,7 +22,9 @@
                     <h2 id="category-results-title">Service project categories</h2>
                 </div>
                 <div>
-                    <a class="text-link" href="/new-category">Add a new category</a>
+                    <% if (user && user.role_name === 'admin') { %>
+                        <a class="text-link" href="/new-category">Add a new category</a>
+                    <% } %>
                     <a class="text-link" href="/projects">Explore all projects <span aria-hidden="true">→</span></a>
                 </div>
             </div>
@@ -38,7 +40,9 @@
                                     <span class="category-card-link">View related projects <span aria-hidden="true">→</span></span>
                                 </span>
                             </a>
-                            <a class="text-link" href="/edit-category/<%= category.category_id %>">Edit category</a>
+                            <% if (user && user.role_name === 'admin') { %>
+                                <a class="text-link" href="/edit-category/<%= category.category_id %>">Edit category</a>
+                            <% } %>
                         </div>
                     <% }); %>
                 <% } else { %>

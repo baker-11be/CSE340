@@ -32,7 +32,18 @@
         </nav>
 
         <div class="header-actions">
-            <a class="sign-in-link" href="/#get-involved">Sign In / Register</a>
+            <% if (user) { %>
+                <a class="sign-in-link" href="/dashboard">Dashboard</a>
+                <% if (user.role_name === 'admin') { %>
+                    <a class="sign-in-link" href="/users">Registered Users</a>
+                <% } %>
+                <form class="logout-form" action="/logout" method="POST">
+                    <button class="sign-in-link logout-button" type="submit">Log Out</button>
+                </form>
+            <% } else { %>
+                <a class="sign-in-link" href="/login">Log In</a>
+                <a class="sign-in-link" href="/register">Register</a>
+            <% } %>
             <span class="language-label" aria-label="Language: English">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />
