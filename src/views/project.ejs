@@ -51,7 +51,7 @@
                     </div>
                 <% } else { %>
                     <p>Interested in helping with this project?</p>
-                    <a class="button button-primary" href="/login">Sign in to volunteer</a>
+                    <a class="button button-primary" href="/register?projectId=<%= project.project_id %>">Get involved</a>
                 <% } %>
                 <% if (user && user.role_name === 'admin') { %>
                     <div class="entity-actions">

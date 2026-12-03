@@ -9,6 +9,7 @@
                 <th style="padding: 10px; border: 1px solid #ddd;">Name</th>
                 <th style="padding: 10px; border: 1px solid #ddd;">Email</th>
                 <th style="padding: 10px; border: 1px solid #ddd;">Role</th>
+                <th style="padding: 10px; border: 1px solid #ddd;">Registered At</th>
             </tr>
         </thead>
         <tbody>
@@ -17,6 +18,7 @@
                     <td style="padding: 10px; border: 1px solid #ddd;"><%= user.name %></td>
                     <td style="padding: 10px; border: 1px solid #ddd;"><%= user.email %></td>
                     <td style="padding: 10px; border: 1px solid #ddd;"><%= user.role_name %></td>
+                    <td style="padding: 10px; border: 1px solid #ddd;"><%= user.created_at_display || 'Not recorded' %></td>
                 </tr>
             <% }) %>
         </tbody>

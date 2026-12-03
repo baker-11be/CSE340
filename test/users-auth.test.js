@@ -61,6 +61,8 @@ test('admin test account hash matches the documented password', async () => {
         const sql = await readFile(new URL(file, import.meta.url), 'utf8');
         assert.ok(sql.includes('admin@example.com'));
         assert.ok(sql.includes(hash));
+        assert.match(sql, /INSERT INTO roles \(role_name\) VALUES \('user'\), \('admin'\)/);
+        assert.match(sql, /WHERE role_name = 'admin'/);
     }
 });
 
@@ -102,7 +104,12 @@ test('navigation displays login or logout actions for the current auth state', a
 test('users page renders each account name, email, and role', async () => {
     const page = await ejs.renderFile('src/views/users.ejs', {
         title: 'Registered Users',
-        users: [{ name: 'Jamie Volunteer', email: 'jamie@example.com', role_name: 'user' }],
+        users: [{
+            name: 'Jamie Volunteer',
+            email: 'jamie@example.com',
+            role_name: 'user',
+            created_at_display: '2026-12-04 00:00:00 UTC'
+        }],
         user: { role_name: 'admin' },
         flash: { error: [], success: [] }
     });
@@ -110,4 +117,17 @@ test('users page renders each account name, email, and role', async () => {
     assert.match(page, /Jamie Volunteer/);
     assert.match(page, /jamie@example\.com/);
     assert.match(page, />user</);
+    assert.match(page, /2026-12-04 00:00:00 UTC/);
+});
+
+test('new accounts receive a database-generated registration timestamp', async () => {
+    const schema = await readFile(new URL('../src/setup.sql', import.meta.url), 'utf8');
+    const migration = await readFile(
+        new URL('../src/migrations/003_user_created_at.sql', import.meta.url),
+        'utf8'
+    );
+
+    assert.match(schema, /created_at\s+TIMESTAMPTZ NOT NULL DEFAULT NOW\(\)/);
+    assert.match(migration, /ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ/);
+    assert.match(migration, /ALTER COLUMN created_at SET DEFAULT NOW\(\)/);
 });

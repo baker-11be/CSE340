@@ -198,7 +198,7 @@ test('project volunteer controls match the signed-in user status', async () => {
     assert.match(volunteerPage, /You are volunteering for this project/);
     assert.match(volunteerPage, /action="\/project\/1\/unvolunteer"/);
     assert.doesNotMatch(volunteerPage, /action="\/project\/1\/volunteer"/);
-    assert.match(guestPage, /href="\/login">Sign in to volunteer/);
+    assert.match(guestPage, /href="\/register\?projectId=1">Get involved/);
 });
 
 test('public discovery actions link to the relevant detail pages', async () => {
@@ -239,11 +239,28 @@ test('public discovery actions link to the relevant detail pages', async () => {
         categories: [{ category_id: 4, name: 'Environmental' }]
     });
 
-    assert.match(projectsPage, /href="\/project\/12">Get involved/);
+    assert.match(projectsPage, /href="\/register\?projectId=12">Get involved/);
     assert.doesNotMatch(projectsPage, /mailto:/);
     assert.match(organizationsPage, /href="\/organization\/2">Explore organization/);
     assert.doesNotMatch(organizationsPage, /mailto:/);
     assert.match(categoriesPage, /href="\/category\/4"[\s\S]*View related projects/);
+});
+
+test('project signup reuses the registration form and keeps the selected project', async () => {
+    const registrationPage = await ejs.renderFile('src/views/register.ejs', {
+        title: 'Create an Account',
+        project: { title: 'Park Cleanup' },
+        projectId: 12,
+        user: null,
+        flash: { error: [], success: [] }
+    });
+
+    assert.match(registrationPage, /Create an account to join <strong>Park Cleanup<\/strong>/);
+    assert.match(registrationPage, /action="\/register\?projectId=12"/);
+    assert.match(registrationPage, /name="name"/);
+    assert.match(registrationPage, /name="email"/);
+    assert.match(registrationPage, /name="password"/);
+    assert.match(registrationPage, /href="\/login\?projectId=12">Already registered\? Sign in/);
 });
 
 test('dashboard lists volunteered projects with a remove action', async () => {

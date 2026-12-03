@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, createUser, getAllUsers } from '../models/users.js';
-import { getVolunteerProjects } from '../models/projects.js';
+import { addVolunteer, getProjectDetails, getVolunteerProjects } from '../models/projects.js';
 
 const registrationValidation = [
     body('name')
@@ -69,44 +69,108 @@ const startUserSession = (req, user) => new Promise((resolve, reject) => {
     });
 });
 
-const showLoginForm = (req, res) => {
-    if (req.session.user) {
-        return res.redirect('/dashboard');
+const getRequestedProject = async (req, res) => {
+    if (req.query.projectId === undefined) {
+        return { projectId: null, project: null };
     }
-    return res.render('login', { title: 'Sign In' });
+
+    const rawProjectId = req.query.projectId;
+    const projectId = typeof rawProjectId === 'string' && /^\d+$/.test(rawProjectId)
+        ? Number(rawProjectId)
+        : NaN;
+    if (!Number.isSafeInteger(projectId) || projectId < 1) {
+        res.status(404).render('404', { title: 'Page not found' });
+        return null;
+    }
+
+    const project = await getProjectDetails(projectId);
+    if (!project) {
+        res.status(404).render('404', { title: 'Page not found' });
+        return null;
+    }
+
+    return { projectId, project };
+};
+
+const authFormPath = (path, projectId) => (
+    projectId ? `${path}?projectId=${projectId}` : path
+);
+
+const showLoginForm = async (req, res) => {
+    const projectContext = await getRequestedProject(req, res);
+    if (!projectContext) {
+        return;
+    }
+
+    if (req.session.user) {
+        return res.redirect(projectContext.projectId
+            ? `/project/${projectContext.projectId}`
+            : '/dashboard');
+    }
+    return res.render('login', {
+        title: 'Sign In',
+        ...projectContext
+    });
 };
 
 const processLoginForm = async (req, res) => {
+    const projectContext = await getRequestedProject(req, res);
+    if (!projectContext) {
+        return;
+    }
+
     const results = validationResult(req);
     if (!results.isEmpty()) {
         results.array().forEach((error) => req.flash('error', error.msg));
-        return res.redirect('/login');
+        return res.redirect(authFormPath('/login', projectContext.projectId));
     }
 
     const { email, password } = req.body;
     const user = await authenticateUser(email, password);
     if (!user) {
         req.flash('error', 'Email or password is incorrect.');
-        return res.redirect('/login');
+        return res.redirect(authFormPath('/login', projectContext.projectId));
     }
 
+    if (projectContext.projectId) {
+        await addVolunteer(user.user_id, projectContext.projectId);
+    }
     await startUserSession(req, user);
+    if (projectContext.projectId) {
+        req.flash('success', 'You are welcome to this project.');
+        return res.redirect(`/project/${projectContext.projectId}`);
+    }
     req.flash('success', 'You are signed in.');
     return res.redirect('/dashboard');
 };
 
-const showRegistrationForm = (req, res) => {
-    if (req.session.user) {
-        return res.redirect('/dashboard');
+const showRegistrationForm = async (req, res) => {
+    const projectContext = await getRequestedProject(req, res);
+    if (!projectContext) {
+        return;
     }
-    return res.render('register', { title: 'Create an Account' });
+
+    if (req.session.user) {
+        return res.redirect(projectContext.projectId
+            ? `/project/${projectContext.projectId}`
+            : '/dashboard');
+    }
+    return res.render('register', {
+        title: 'Create an Account',
+        ...projectContext
+    });
 };
 
 const processRegistrationForm = async (req, res, next) => {
+    const projectContext = await getRequestedProject(req, res);
+    if (!projectContext) {
+        return;
+    }
+
     const results = validationResult(req);
     if (!results.isEmpty()) {
         results.array().forEach((error) => req.flash('error', error.msg));
-        return res.redirect('/register');
+        return res.redirect(authFormPath('/register', projectContext.projectId));
     }
 
     const name = req.body.name.trim();
@@ -115,11 +179,11 @@ const processRegistrationForm = async (req, res, next) => {
 
     let userId;
     try {
-        userId = await createUser(name, email, passwordHash);
+        userId = await createUser(name, email, passwordHash, projectContext.projectId);
     } catch (error) {
         if (error.code === '23505') {
             req.flash('error', 'An account with that email already exists.');
-            return res.redirect('/register');
+            return res.redirect(authFormPath('/register', projectContext.projectId));
         }
         return next(error);
     }
@@ -130,6 +194,10 @@ const processRegistrationForm = async (req, res, next) => {
         email,
         role_name: 'user'
     });
+    if (projectContext.projectId) {
+        req.flash('success', 'You are welcome to this project.');
+        return res.redirect(`/project/${projectContext.projectId}`);
+    }
     req.flash('success', 'Your account has been created.');
     return res.redirect('/dashboard');
 };
