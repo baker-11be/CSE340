@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import bcrypt from 'bcrypt';
 import ejs from 'ejs';
+import { readFile } from 'node:fs/promises';
 import { requireLogin, requireRole } from '../src/controllers/users.js';
 
 const createResponse = () => ({
@@ -53,8 +54,14 @@ test('requireLogin redirects unauthenticated visitors to the login form', () => 
 });
 
 test('admin test account hash matches the documented password', async () => {
-    const hash = '$2b$12$r59qAYbxiTLFaTGIXLBxfufFFMD3rrkfIqEKj1R9NmUfEQFH9go9a';
+    const hash = '$2b$12$oMUaSL3rFnGlkZNoEmuW..l.UDfKkMK1PazM2IEw/3wlhbGhMuPGa';
     assert.equal(await bcrypt.compare('cse340!', hash), true);
+
+    for (const file of ['../src/setup.sql', '../src/migrations/001_auth.sql']) {
+        const sql = await readFile(new URL(file, import.meta.url), 'utf8');
+        assert.ok(sql.includes('admin@example.com'));
+        assert.ok(sql.includes(hash));
+    }
 });
 
 test('dashboard exposes the users link only to admins', async () => {

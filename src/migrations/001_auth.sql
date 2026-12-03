@@ -16,8 +16,11 @@ ON CONFLICT (role_name) DO NOTHING;
 
 INSERT INTO users (name, email, password_hash, role_id)
 SELECT 'Site Administrator', 'admin@example.com',
-       '$2b$12$r59qAYbxiTLFaTGIXLBxfufFFMD3rrkfIqEKj1R9NmUfEQFH9go9a',
+       '$2b$12$oMUaSL3rFnGlkZNoEmuW..l.UDfKkMK1PazM2IEw/3wlhbGhMuPGa',
        role_id
 FROM roles
 WHERE role_name = 'admin'
-ON CONFLICT (email) DO NOTHING;
+ON CONFLICT (email) DO UPDATE
+SET name = EXCLUDED.name,
+    password_hash = EXCLUDED.password_hash,
+    role_id = EXCLUDED.role_id;
