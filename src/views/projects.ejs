@@ -62,7 +62,7 @@
                                         <span>With <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a></span>
                                     </div>
                                 </div>
-                                <a class="button button-outline" href="mailto:<%= project.organization_contact_email %>?subject=<%= encodeURIComponent(project.title) %>">Get involved <span aria-hidden="true">→</span></a>
+                                <a class="button button-outline" href="/project/<%= project.project_id %>">Get involved <span aria-hidden="true">→</span></a>
                             </article>
                         <% }); %>
                     </div>

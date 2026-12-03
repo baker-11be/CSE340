@@ -198,6 +198,52 @@ test('project volunteer controls match the signed-in user status', async () => {
     assert.match(volunteerPage, /You are volunteering for this project/);
     assert.match(volunteerPage, /action="\/project\/1\/unvolunteer"/);
     assert.doesNotMatch(volunteerPage, /action="\/project\/1\/volunteer"/);
+    assert.match(guestPage, /href="\/login">Sign in to volunteer/);
+});
+
+test('public discovery actions link to the relevant detail pages', async () => {
+    const shared = { flash: { error: [], success: [] }, user: null, isLoggedIn: false };
+    const projectsPage = await ejs.renderFile('src/views/projects.ejs', {
+        ...shared,
+        title: 'Service Projects',
+        searchTerm: '',
+        selectedCategory: '',
+        categories: [],
+        projects: [{
+            project_id: 12,
+            title: 'Park Cleanup',
+            description: 'Help clean the park.',
+            category_names: 'Environmental',
+            date: 'February 13, 2027',
+            location: 'Maple Park',
+            organization_id: 2,
+            organization_name: 'GreenHarvest Growers',
+            organization_contact_email: 'contact@example.com'
+        }]
+    });
+    const organizationsPage = await ejs.renderFile('src/views/organizations.ejs', {
+        ...shared,
+        title: 'Find an Organization',
+        searchTerm: '',
+        organizations: [{
+            organization_id: 2,
+            name: 'GreenHarvest Growers',
+            description: 'A local urban farming collective.',
+            contact_email: 'contact@example.com',
+            logo_filename: 'greenharvest-logo.svg'
+        }]
+    });
+    const categoriesPage = await ejs.renderFile('src/views/categories.ejs', {
+        ...shared,
+        title: 'Service Project Categories',
+        categories: [{ category_id: 4, name: 'Environmental' }]
+    });
+
+    assert.match(projectsPage, /href="\/project\/12">Get involved/);
+    assert.doesNotMatch(projectsPage, /mailto:/);
+    assert.match(organizationsPage, /href="\/organization\/2">Explore organization/);
+    assert.doesNotMatch(organizationsPage, /mailto:/);
+    assert.match(categoriesPage, /href="\/category\/4"[\s\S]*View related projects/);
 });
 
 test('dashboard lists volunteered projects with a remove action', async () => {

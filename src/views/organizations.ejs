@@ -37,7 +37,7 @@
                                 <p class="card-category">Community partner</p>
                                 <h3><a href="/organization/<%= organization.organization_id %>"><%= organization.name %></a></h3>
                                 <p><%= organization.description %></p>
-                                <a class="card-link" href="mailto:<%= organization.contact_email %>">Contact organization <span aria-hidden="true">↗</span></a>
+                                <a class="card-link" href="/organization/<%= organization.organization_id %>">Explore organization <span aria-hidden="true">↗</span></a>
                             </div>
                         </article>
                     <% }); %>
